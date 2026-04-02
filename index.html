@@ -350,7 +350,7 @@
                     pendingReward = { points: responseObj.points, co2: responseObj.co2 };
                     triggerPositiveAction(5, 0); // Tiny passive reward for asking
                 } else {
-                    addMessage("I can help with that! coˇ2ntrol partners with many local sustainable businesses. Try asking about groceries, travel, dinner, clothes, or even banking!", 'ai');
+                    addMessage("I can help with that! CO<sub>2</sub>NTROL partners with many local sustainable businesses. Try asking about groceries, travel, dinner, clothes, or even banking!", 'ai');
                 }
 
             }, 600);
@@ -448,7 +448,7 @@
             xp = 100;
             streak += 30;
             franklinState = 'family';
-            addMessage("Amazing commitment! By continuously using coˇ2ntrol, Franklin has reached max status and started a family!", 'ai');
+            addMessage("Amazing commitment! By continuously using CO<sub>2</sub>NTROL, Franklin has reached max status and started a family!", 'ai');
             updateFranklinUI();
         }
 
@@ -459,7 +459,7 @@
             ecoPoints = 850;
             franklinState = 'normal';
             pendingReward = null;
-            chatHistory.innerHTML = '<div class="msg ai">Hi! I\'m your coˇ2ntrol AI. What are you planning to do today? I can help you find eco-friendly options.</div>';
+            chatHistory.innerHTML = '<div class="msg ai">Hi! I\'m your CO<sub>2</sub>NTROL AI. What are you planning to do today? I can help you find eco-friendly options.</div>';
             document.getElementById('eco-points').innerText = ecoPoints;
             document.getElementById('co2-saved').innerText = co2Saved.toFixed(1) + ' kg';
             updateFranklinUI();
