@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CO2NTROL App Demo</title>
+    <style>
+        :root {
+            --primary: #2E7D32;
+            --primary-light: #4CAF50;
+            --bg-color: #E8F5E9;
+            --text-main: #1B5E20;
+            --chat-user: #DCEDC8;
+            --chat-ai: #FFFFFF;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background-color: #cfd8dc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            gap: 20px;
+        }
+
+        /* Mobile Phone Container */
+        .phone {
+            width: 380px;
+            height: 780px;
+            background: var(--bg-color);
+            border-radius: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 10px solid #333;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* App Header */
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px 20px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        .header h1 { margin: 0; font-size: 1.2rem; }
+        .streak { font-weight: bold; background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 15px; }
+
+        /* Franklin Area */
+        .franklin-container {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            margin: 10px 15px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .franklin-visual { font-size: 3.5rem; margin: 10px 0; transition: transform 0.2s; }
+        .franklin-status { font-size: 0.9rem; color: #666; font-weight: bold; }
+        .franklin-xp { width: 100%; background: #eee; height: 10px; border-radius: 5px; margin-top: 10px; overflow: hidden; }
+        .franklin-xp-bar { width: 50%; background: var(--primary-light); height: 100%; transition: width 0.3s; }
+
+        /* Dashboard */
+        .dashboard {
+            display: flex;
+            justify-content: space-around;
+            padding: 0 15px;
+            margin-bottom: 10px;
+        }
+        .stat-box {
+            background: white;
+            padding: 10px;
+            border-radius: 15px;
+            text-align: center;
+            width: 45%;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .stat-box h3 { margin: 0; font-size: 1.1rem; color: var(--primary); }
+        .stat-box p { margin: 5px 0 0; font-size: 0.8rem; color: #666; }
+
+        /* AI Chat Area */
+        .chat-container {
+            flex: 1;
+            background: white;
+            border-top-left-radius: 30px;
+            border-top-right-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
+        }
+
+        .chat-history {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .msg { padding: 10px 15px; border-radius: 15px; max-width: 80%; font-size: 0.9rem; line-height: 1.4; }
+        .msg.ai { background: var(--bg-color); color: var(--text-main); align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg.user { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+
+        /* Input Area */
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        .input-area button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            margin-left: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Demo Controls */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 300px;
+        }
+        .controls button {
+            padding: 10px 20px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .controls button:hover { background: #555; }
+        .hint-text { font-size: 0.85rem; color: #555; background: #fff; padding: 10px; border-radius: 8px;}
+
+    </style>
+</head>
+<body>
+
+    <div class="phone">
+        <div class="header">
+            <h1>🌿 CO<sub>2</sub>NTROL</h1>
+            <div class="streak" id="streak-counter">🔥 5 Days</div>
+        </div>
+
+        <div class="franklin-container" id="franklin-bg">
+            <div class="franklin-status" id="franklin-msg">Franklin is doing great!</div>
+<div class="franklin-visual" id="franklin-emoji">
+    <img id="franklin-img" src="https://i.ibb.co/RTbgnLR5/sima.png" width="80" alt="Franklin">
+</div>           
+ <div class="franklin-xp">
+                <div class="franklin-xp-bar" id="xp-bar"></div>
+            </div>
+            <div style="font-size: 0.7rem; color: #888; margin-top: 5px;">Evolution Progress</div>
+        </div>
+
+        <div class="dashboard">
+            <div class="stat-box">
+                <h3 id="co2-saved">12.5 kg</h3>
+                <p>CO₂ Saved</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="eco-points">850</h3>
+                <p>Eco Points</p>
+            </div>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-history" id="chat-history">
+                <div class="msg ai">Hi! I'm your CO<sub>2</sub>NTROL AI. What are you planning to do today? I can help you find eco-friendly options.</div>
+            </div>
+            <div class="input-area">
+                <input type="text" id="user-input" placeholder="e.g., I need groceries..." autocomplete="off">
+                <button onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <h3>Test Keywords</h3>
+        <div class="hint-text">
+            <b>Try typing things like:</b><br>
+            "I need to buy <b>groceries</b>"<br>
+            "Looking for new <b>clothes</b>"<br>
+            "Going out for <b>dinner</b>"<br>
+            "I need to <b>travel</b>"<br>
+            "Planning a <b>weekend</b> trip"<br>
+            "Getting a <b>coffee</b>"<br>
+            "Buying a new <b>phone</b>"<br>
+            "Reply with <b>yes</b> to accept"
+        </div>
+        <button onclick="simulateInactivity()">Simulate 1 Week Inactivity</button>
+        <button onclick="simulateStreakLoss()">Lose Streak (Angry)</button>
+        <button onclick="simulateMaxEvolution()">Max Evolution</button>
+        <button onclick="resetApp()">Reset Demo</button>
+    </div>
+
+    <script>
+        // App State
+        let xp = 50;
+        let streak = 5;
+        let co2Saved = 12.5;
+        let ecoPoints = 850;
+        let franklinState = 'normal';
+        let pendingReward = null; // Stores points/co2 waiting to be accepted
+
+        const chatHistory = document.getElementById('chat-history');
+        const inputField = document.getElementById('user-input');
+        
+        // Partner Database with Randomized Responses
+        const partnerDB = {
+            grocery: [
+                { text: "For shopping, try visiting <b>Ligeti Bolt</b>! It's a fantastic zero-waste store. Don't forget your canvas bags! <br><br><i>Reply 'yes' to log this for +40 Eco Points!</i>", points: 40, co2: 0.8 },
+                { text: "Check out <b>Ne pazarolj</b> for packaging-free groceries. Bring your own jars! <br><br><i>Reply 'yes' to log this for +40 Eco Points!</i>", points: 40, co2: 0.8 }
+            ],
+            clothes: [
+                { text: "Need new clothes? Check out <b>Printa Budapest</b> for amazing upcycled eco-fashion! <br><br><i>Reply 'yes' to choose this for +50 Eco Points!</i>", points: 50, co2: 2.0 },
+                { text: "Instead of fast fashion, try second-hand networks like <b>Swappis</b> to reduce textile waste. <br><br><i>Reply 'yes' to log this for +45 Eco Points!</i>", points: 45, co2: 2.5 }
+            ],
+            dinner: [
+                { text: "Looking for a place to eat? Try <b>Szabad Bisztró</b>, a great <b>Felelős Gasztrohős</b> certified spot! <br><br><i>Reply 'yes' to reserve for +60 Eco Points!</i>", points: 60, co2: 1.5 },
+                { text: "How about <b>Mazel Tov</b>? They are <b>Felelős Gasztrohős</b> certified and minimize food waste. <br><br><i>Reply 'yes' to reserve for +60 Eco Points!</i>", points: 60, co2: 1.5 }
+            ],
+            travel: [
+                { text: "To keep your carbon footprint low, I recommend taking a <b>MOL Bubi</b> bicycle! <br><br><i>Reply 'yes' to book for +50 Eco Points!</i>", points: 50, co2: 2.1 },
+                { text: "If you're going further, <b>BKK</b> public transport is your best bet. Avoid driving alone! <br><br><i>Reply 'yes' to log this for +40 Eco Points!</i>", points: 40, co2: 1.8 },
+                { text: "Need a car? Use a <b>Wigo</b> carshare to reduce urban congestion. <br><br><i>Reply 'yes' to book for +30 Eco Points!</i>", points: 30, co2: 1.2 },
+                { text: "For a quick short trip, grab a <b>Lime</b> scooter! <br><br><i>Reply 'yes' to unlock for +20 Eco Points!</i>", points: 20, co2: 0.5 }
+            ],
+            weekend: [
+                { text: "Planning a getaway? Take a train to <b>Kerca Bio Farm</b> for a beautiful eco-tourism experience! <br><br><i>Reply 'yes' to log this for +150 Eco Points!</i>", points: 150, co2: 10.5 },
+                { text: "For a relaxing weekend, visit <b>Krisna-völgy</b> via public transport. They focus on zero-waste living! <br><br><i>Reply 'yes' to log this for +150 Eco Points!</i>", points: 150, co2: 10.5 }
+            ],
+            coffee: [
+                { text: "Grabbing a coffee? Ask for a <b>Cupler</b> reusable cup to save plastic! <br><br><i>Reply 'yes' to track this for +20 Eco Points!</i>", points: 20, co2: 0.2 }
+            ],
+            tech: [
+                { text: "Thinking of buying tech? Check out <b>Rejoy.hu</b> for professionally refurbished devices to cut e-waste. <br><br><i>Reply 'yes' to log this massive save for +100 Eco Points!</i>", points: 100, co2: 55.0 }
+            ],
+            delivery: [
+                { text: "Need to send a package? Use <b>Hajtás Pajtás</b>, our legendary local bicycle courier service! <br><br><i>Reply 'yes' to order for +50 Eco Points!</i>", points: 50, co2: 1.5 }
+            ],
+            cleaning: [
+                { text: "Need household goods? <b>Zöldbolt</b> offers excellent biodegradable cleaning products. <br><br><i>Reply 'yes' to apply a 5% discount and get +40 Eco Points!</i>", points: 40, co2: 0.9 }
+            ],
+            beauty: [
+                { text: "For skincare, try <b>Manna Szappan</b>! They make chemical-free cosmetics with sustainable packaging. <br><br><i>Reply 'yes' to log this for +35 Eco Points!</i>", points: 35, co2: 0.4 }
+            ],
+            bank: [
+                { text: "Consider moving your finances to <b>MagNet Bank</b>, Hungary's community bank that finances green projects! <br><br><i>Reply 'yes' to log this milestone for +200 Eco Points!</i>", points: 200, co2: 100.0 }
+            ]
+        };
+
+        // Helper to pick a random item from an array
+        const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        inputField.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        function sendMessage() {
+            const text = inputField.value.trim();
+            if (!text) return;
+
+            addMessage(text, 'user');
+            inputField.value = '';
+
+            setTimeout(() => {
+                const lowerText = text.toLowerCase();
+                let responseObj = null;
+
+                // Match keywords to categories
+                if (lowerText.match(/(book|accept|yes|sure)/)) {
+                    if (pendingReward) {
+                        addMessage("Awesome! You've chosen the sustainable route. Franklin loves this! I've logged your action.", 'ai');
+                        triggerPositiveAction(pendingReward.points, pendingReward.co2);
+                        pendingReward = null; // Reset
+                        return;
+                    } else {
+                        addMessage("I'm glad you agree! Let me know what you want to do next.", 'ai');
+                        return;
+                    }
+                } 
+                else if (lowerText.match(/(grocer|shop|buy|food)/) && !lowerText.match(/(eat|restaurant|dinner)/)) {
+                    responseObj = pickRandom(partnerDB.grocery);
+                } 
+                else if (lowerText.match(/(clothes|fashion|shirt|pants|wear)/)) {
+                    responseObj = pickRandom(partnerDB.clothes);
+                } 
+                else if (lowerText.match(/(dinner|restaurant|eat|lunch)/)) {
+                    responseObj = pickRandom(partnerDB.dinner);
+                } 
+                else if (lowerText.match(/(travel|work|go|drive|car|bus)/)) {
+                    responseObj = pickRandom(partnerDB.travel);
+                } 
+                else if (lowerText.match(/(weekend|getaway|holiday|trip)/)) {
+                    responseObj = pickRandom(partnerDB.weekend);
+                } 
+                else if (lowerText.match(/(coffee|cafe|drink)/)) {
+                    responseObj = pickRandom(partnerDB.coffee);
+                } 
+                else if (lowerText.match(/(phone|tech|device|laptop)/)) {
+                    responseObj = pickRandom(partnerDB.tech);
+                } 
+                else if (lowerText.match(/(delivery|post|send|package)/)) {
+                    responseObj = pickRandom(partnerDB.delivery);
+                } 
+                else if (lowerText.match(/(cleaning|home|clean)/)) {
+                    responseObj = pickRandom(partnerDB.cleaning);
+                } 
+                else if (lowerText.match(/(beauty|skincare|soap|wash)/)) {
+                    responseObj = pickRandom(partnerDB.beauty);
+                } 
+                else if (lowerText.match(/(bank|money|finance|pay)/)) {
+                    responseObj = pickRandom(partnerDB.bank);
+                } 
+                
+                // Process the response
+                if (responseObj) {
+                    addMessage(responseObj.text, 'ai');
+                    pendingReward = { points: responseObj.points, co2: responseObj.co2 };
+                    triggerPositiveAction(5, 0); // Tiny passive reward for asking
+                } else {
+                    addMessage("I can help with that! coˇ2ntrol partners with many local sustainable businesses. Try asking about groceries, travel, dinner, clothes, or even banking!", 'ai');
+                }
+
+            }, 600);
+        }
+
+        function addMessage(text, sender) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `msg ${sender}`;
+            msgDiv.innerHTML = text;
+            chatHistory.appendChild(msgDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function triggerPositiveAction(points, co2) {
+            ecoPoints += points;
+            co2Saved += co2;
+            xp += (points > 50 ? 25 : points / 2); // Prevent massive xp spikes from big purchases
+            
+            document.getElementById('eco-points').innerText = ecoPoints;
+            document.getElementById('co2-saved').innerText = co2Saved.toFixed(1) + ' kg';
+
+            if (franklinState === 'sick' || franklinState === 'angry') {
+                franklinState = 'normal';
+                addMessage("Franklin is feeling much better now that you're back on track!", 'ai');
+            }
+
+            updateFranklinUI();
+        }
+
+        function updateFranklinUI() {
+    // Target the image tag instead of the text div
+    const franklinImg = document.getElementById('franklin-img'); 
+    const msg = document.getElementById('franklin-msg');
+    const bg = document.getElementById('franklin-bg');
+    const xpBar = document.getElementById('xp-bar');
+    const streakTxt = document.getElementById('streak-counter');
+
+    streakTxt.innerText = `🔥 ${streak} Days`;
+
+    if (xp > 100) xp = 100;
+    if (xp < 0) xp = 0;
+    xpBar.style.width = xp + '%';
+
+    // Replace the URLs below with your own image links!
+    if (franklinState === 'dead') {
+        franklinImg.src = 'https://i.ibb.co/NgCYdg8C/dead.jpg'; // Tombstone image
+        msg.innerText = "Franklin didn't make it... (0 days active)";
+        bg.style.background = '#ffebee';
+    } else if (franklinState === 'sick') {
+        franklinImg.src = 'https://i.ibb.co/B2GXmtmc/sad.jpg' ; // Sick/Thermometer image
+        msg.innerText = "Franklin is sick from neglect!";
+        bg.style.background = '#fff9c4';
+    } else if (franklinState === 'angry') {
+        franklinImg.src = 'https://i.ibb.co/gMpHdXV3/sick.jpg'; // Angry image
+        msg.innerText = "Where have you been?! Streak lost!";
+        bg.style.background = '#ffccbc';
+    } else if (xp >= 100 || franklinState === 'family') {
+        franklinImg.src = 'https://i.ibb.co/C3CTMGqY/Gemini-Generated-Image-hsm27phsm27phsm2.png'; // Family/Eggs image
+        msg.innerText = "Max Level! Franklin started a family!";
+        bg.style.background = '#e8f5e9';
+    } else {
+        franklinImg.src = "https://i.ibb.co/RTbgnLR5/sima.png"; // Normal Happy Turtle
+        msg.innerText = "Franklin is happy and growing!";
+        bg.style.background = '#e8f5e9';
+        
+        // Pop animation
+        franklinImg.style.transform = 'scale(1.1)';
+        franklinImg.style.transition = 'transform 0.2s';
+        setTimeout(() => franklinImg.style.transform = 'scale(1)', 200);
+    }
+}
+
+        // --- Simulator Functions ---
+        function simulateInactivity() {
+            streak = 0;
+            xp -= 60;
+            if (xp <= 0) {
+                franklinState = 'dead';
+                addMessage("SYSTEM ALERT: Your app has been inactive for too long. Franklin has tragically passed away.", 'ai');
+            } else {
+                franklinState = 'sick';
+                addMessage("SYSTEM ALERT: You haven't tracked your emissions lately. Franklin is feeling sick.", 'ai');
+            }
+            updateFranklinUI();
+        }
+
+        function simulateStreakLoss() {
+            streak = 0;
+            franklinState = 'angry';
+            addMessage("Franklin: *ANGRY TURTLE NOISES* You lost our streak! We have to start over!", 'ai');
+            updateFranklinUI();
+        }
+
+        function simulateMaxEvolution() {
+            xp = 100;
+            streak += 30;
+            franklinState = 'family';
+            addMessage("Amazing commitment! By continuously using coˇ2ntrol, Franklin has reached max status and started a family!", 'ai');
+            updateFranklinUI();
+        }
+
+        function resetApp() {
+            xp = 50;
+            streak = 5;
+            co2Saved = 12.5;
+            ecoPoints = 850;
+            franklinState = 'normal';
+            pendingReward = null;
+            chatHistory.innerHTML = '<div class="msg ai">Hi! I\'m your coˇ2ntrol AI. What are you planning to do today? I can help you find eco-friendly options.</div>';
+            document.getElementById('eco-points').innerText = ecoPoints;
+            document.getElementById('co2-saved').innerText = co2Saved.toFixed(1) + ' kg';
+            updateFranklinUI();
+        }
+
+        // Initial setup
+        updateFranklinUI();
+
+    </script>
+</body>
+</html>
